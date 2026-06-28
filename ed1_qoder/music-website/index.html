@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云音乐 - 发现好音乐</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">♪</span>
+            <span class="brand-name">云音乐</span>
+        </div>
+        <div class="nav-search">
+            <input type="text" id="searchInput" placeholder="搜索音乐、歌手、专辑...">
+            <button onclick="searchMusic()">搜索</button>
+        </div>
+        <div class="nav-user" id="navUser">
+            <button onclick="showLoginModal()">登录</button>
+            <button onclick="showRegisterModal()">注册</button>
+            <button onclick="document.getElementById('localMusicInput').click()">📂 导入音乐</button>
+        </div>
+        <div class="nav-user-logged" id="navUserLogged" style="display:none;">
+            <span id="usernameDisplay"></span>
+            <button onclick="document.getElementById('localMusicInput').click()">📂 导入音乐</button>
+            <button onclick="logout()">退出</button>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-container">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="menu-section">
+                <h3>发现音乐</h3>
+                <ul>
+                    <li class="active" onclick="showPage('home')">推荐</li>
+                    <li onclick="showPage('ranking')">排行榜</li>
+                    <li onclick="showPage('newSongs')">新歌速递</li>
+                </ul>
+            </div>
+            <div class="menu-section">
+                <h3>我的音乐</h3>
+                <ul>
+                    <li onclick="showPage('favorites')">我的收藏</li>
+                    <li onclick="showPage('playlist')">我的歌单</li>
+                    <li onclick="showPage('history')">播放历史</li>
+                    <li onclick="showPage('localMusic')">📂 本地音乐</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- 内容区 -->
+        <main class="content" id="mainContent">
+            <!-- 首页内容 -->
+            <div id="homePage" class="page active">
+                <section class="banner">
+                    <h1>发现好音乐</h1>
+                    <p>海量正版音乐，高品质畅听</p>
+                </section>
+                
+                <section class="section">
+                    <h2>热门推荐</h2>
+                    <div class="music-grid" id="hotMusic"></div>
+                </section>
+
+                <section class="section">
+                    <h2>新歌速递</h2>
+                    <div class="music-grid" id="newMusic"></div>
+                </section>
+            </div>
+
+            <!-- 排行榜页面 -->
+            <div id="rankingPage" class="page">
+                <h2>热歌榜</h2>
+                <div class="music-list" id="rankingList"></div>
+            </div>
+
+            <!-- 新歌速递页面 -->
+            <div id="newSongsPage" class="page">
+                <h2>新歌速递</h2>
+                <div class="music-list" id="newSongsList"></div>
+            </div>
+
+            <!-- 收藏页面 -->
+            <div id="favoritesPage" class="page">
+                <h2>我的收藏</h2>
+                <div class="music-list" id="favoritesList"></div>
+            </div>
+
+            <!-- 歌单页面 -->
+            <div id="playlistPage" class="page">
+                <div class="playlist-header">
+                    <h2>我的歌单</h2>
+                    <button onclick="showCreatePlaylistModal()">创建歌单</button>
+                </div>
+                <div class="playlist-container" id="playlistContainer"></div>
+            </div>
+
+            <!-- 播放历史页面 -->
+            <div id="historyPage" class="page">
+                <h2>播放历史</h2>
+                <div class="music-list" id="historyList"></div>
+            </div>
+
+            <!-- 搜索结果页面 -->
+            <div id="searchPage" class="page">
+                <h2>搜索结果</h2>
+                <div class="music-list" id="searchResults"></div>
+            </div>
+
+            <!-- 歌曲详情页面 -->
+            <div id="songDetailPage" class="page">
+                <div class="song-detail" id="songDetail"></div>
+                <div class="comments-section">
+                    <h3>评论区</h3>
+                    <div class="comment-form" id="commentForm" style="display:none;">
+                        <textarea id="commentInput" placeholder="说点什么..."></textarea>
+                        <button onclick="submitComment()">发表评论</button>
+                    </div>
+                    <div class="comments-list" id="commentsList"></div>
+                </div>
+            </div>
+            <!-- 本地音乐页面 -->
+            <div id="localMusicPage" class="page">
+                <h2>本地音乐</h2>
+                <div class="music-list" id="localMusicList"></div>
+            </div>
+            <!-- 歌词页面 -->
+            <div id="lyricPage" class="page">
+                <div class="lyric-container">
+                    <button class="back-btn" onclick="closeLyricPage()">× 关闭</button>
+                    <div class="lyric-disc">
+                        <div class="disc-bg"></div>
+                        <img id="lyricCover" class="rotating" src="" alt="">
+                    </div>
+                    <div class="lyric-content">
+                        <h2 id="lyricTitle"></h2>
+                        <p id="lyricArtist"></p>
+                        <div class="lyric-text" id="lyricText">
+                            <p>正在播放中...</p>
+                            <p>暂无歌词</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 播放器 -->
+    <div class="player">
+        <div class="player-info">
+            <img id="playerCover" src="" alt="" onclick="showLyricPage()" style="cursor: pointer;" title="点击查看歌词">
+            <div class="player-song-info">
+                <span id="playerSongName">未播放</span>
+                <span id="playerArtist">-</span>
+            </div>
+        </div>
+        <div class="player-controls">
+            <button onclick="prevSong()">⏮</button>
+            <button id="playBtn" onclick="togglePlay()">▶</button>
+            <button onclick="nextSong()">⏭</button>
+        </div>
+        <div class="player-progress">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="progressBar" value="0" max="100" oninput="seekTo(this.value)" onclick="seekTo(this.value)">
+            <span id="totalTime">0:00</span>
+        </div>
+        <div class="player-volume">
+            <span>🔊</span>
+            <input type="range" id="volumeBar" value="80" max="100" onchange="setVolume(this.value)">
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2>用户登录</h2>
+            <form onsubmit="login(event)">
+                <input type="text" id="loginUsername" placeholder="用户名" required>
+                <input type="password" id="loginPassword" placeholder="密码" required>
+                <button type="submit">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 注册弹窗 -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">&times;</span>
+            <h2>用户注册</h2>
+            <form onsubmit="register(event)">
+                <input type="text" id="regUsername" placeholder="用户名" required>
+                <input type="email" id="regEmail" placeholder="邮箱" required>
+                <input type="password" id="regPassword" placeholder="密码" required>
+                <input type="password" id="regConfirmPassword" placeholder="确认密码" required>
+                <button type="submit">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 创建歌单弹窗 -->
+    <div class="modal" id="createPlaylistModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('createPlaylistModal')">&times;</span>
+            <h2>创建歌单</h2>
+            <form onsubmit="createPlaylist(event)">
+                <input type="text" id="playlistName" placeholder="歌单名称" required>
+                <textarea id="playlistDesc" placeholder="歌单简介"></textarea>
+                <button type="submit">创建</button>
+            </form>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+    
+    <!-- 隐藏的文件选择器 -->
+    <input type="file" id="localMusicInput" accept="audio/*" multiple style="display: none;" onchange="handleLocalMusic(this.files)">
+
+    <script src="js/data.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/music.js"></script>
+    <script src="js/playlist.js"></script>
+    <script src="js/search.js"></script>
+    <script src="js/comment.js"></script>
+    <script src="js/lyric.js"></script>
+    <script src="js/local.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // 页面加载完成后显示调试信息
+        window.addEventListener('load', function() {
+            console.log('页面加载完成');
+            console.log('UserModule:', typeof UserModule);
+            console.log('MusicModule:', typeof MusicModule);
+            console.log('PlaylistModule:', typeof PlaylistModule);
+            console.log('SearchModule:', typeof SearchModule);
+            console.log('CommentModule:', typeof CommentModule);
+        });
+    </script>
+</body>
+</html>
